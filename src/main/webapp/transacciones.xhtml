@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Gestión de Transacciones</title>
+</h:head>
+<h:body>
+    <h:form id="formTx">
+        <p:growl id="msgs" showDetail="true" life="4000"/>
+
+        <p:panel header="Transacciones de Cuenta" style="max-width:640px;margin:auto">
+            <p:messages id="m" closable="true" showDetail="true"/>
+
+            <p:selectOneRadio id="tipo" value="#{transactionBean.operation}" required="true">
+                <f:selectItem itemLabel="Crédito" itemValue="CREDITO"/>
+                <f:selectItem itemLabel="Débito" itemValue="DEBITO"/>
+                <p:ajax update="m amountLbl amount" />
+            </p:selectOneRadio>
+
+            <p:separator/>
+
+            <p:outputLabel for="clientId" value="Número de cliente"/>
+            <p:inputText id="clientId" value="#{transactionBean.clientId}" required="true">
+                <f:validator validatorId="clientValidator"/>
+                <p:ajax event="blur" update="m"/>
+            </p:inputText>
+
+            <p:outputLabel for="account" value="Número de cuenta"/>
+            <p:inputText id="account" value="#{transactionBean.accountNumber}" required="true">
+                <f:validator validatorId="accountValidator"/>
+                <p:ajax event="blur" update="m"/>
+            </p:inputText>
+
+            <p:outputLabel id="amountLbl" for="amount"
+                           value="#{transactionBean.operation eq 'DEBITO' ? 'Monto a debitar' : 'Monto a acreditar'}"/>
+            <p:inputNumber id="amount" value="#{transactionBean.amount}" required="true"
+                           decimalPlaces="2" minValue="0.01">
+                <p:ajax event="blur" update="m"/>
+            </p:inputNumber>
+
+            <p:commandButton value="Ejecutar"
+                             actionListener="#{transactionBean.submit}"
+                             update="m msgs resumen"
+                             process="@form"
+                             icon="pi pi-check"
+                             styleClass="mt-3"/>
+        </p:panel>
+
+        <p:panel id="resumen" header="Resultado" rendered="#{not empty transactionBean.lastMessage}"
+                 style="max-width:640px;margin:16px auto">
+            <h:outputText value="#{transactionBean.lastMessage}"/>
+        </p:panel>
+    </h:form>
+</h:body>
+</html>
